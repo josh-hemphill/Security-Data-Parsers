@@ -93,7 +93,7 @@ internal class Binary {
 
 
 	public static byte[] HexStrToByteArr( string hex ) =>
-		hex.Select( x => byte.Parse( new ReadOnlySpan<char>( x ), System.Globalization.NumberStyles.HexNumber ) ).ToArray();
+		hex.Select( x => byte.Parse( new ReadOnlySpan<char>( in x ), System.Globalization.NumberStyles.HexNumber ) ).ToArray();
 
 	public static byte BitSetStrToByte( string bits ) => ToByte( new BitArray( new bool[] {
 			bits[0] == '1',
@@ -113,7 +113,7 @@ internal class Binary {
 		}
 		return bytes;
 	}
-	public static byte[] IntStrToByteArr( string digits ) => digits.Select( v => byte.Parse( new ReadOnlySpan<char>( v ) ) ).ToArray();
+	public static byte[] IntStrToByteArr( string digits ) => digits.Select( v => byte.Parse( new ReadOnlySpan<char>( in v ) ) ).ToArray();
 	public static byte ToByte( BitArray bits ) {
 		if (bits.Count > 8) {
 			throw new ArgumentException( "BitArray is too large to cast to a byte" );

@@ -20,6 +20,8 @@
           link: SecurityDataParsers.FederalAgencySmartCredentialNumber/FASCN/FASCN
         - name: PropertySeries
           link: SecurityDataParsers.FederalAgencySmartCredentialNumber/FASCN/PropertySeries
+        - name: HasValidLrc
+          link: SecurityDataParsers.FederalAgencySmartCredentialNumber/FASCN/HasValidLrc
         - name: agencyCode
           link: SecurityDataParsers.FederalAgencySmartCredentialNumber/FASCN/agencyCode
         - name: systemCode

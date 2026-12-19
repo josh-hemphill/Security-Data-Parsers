@@ -12,6 +12,8 @@ public class SAN
 | --- | --- |
 | [SAN](SAN/SAN)(…) | Initializes a new instance of the [`SAN`](./SANType) class with the specified X.509 certificate. (3 constructors) |
 | [First](SAN/First) { get; } | Provides access to the first value of each type of name in the SAN extension. |
+| [PermanentIdentifiers](SAN/PermanentIdentifiers) { get; } | Permanent identifiers (RFC 4043). |
+| [Utf8Mailboxes](SAN/Utf8Mailboxes) { get; } | Internationalized mailboxes (RFC 8398). |
 | [directoryNames](SAN/directoryNames) | Gets or sets the directory names in the SAN extension. |
 | [dnsNames](SAN/dnsNames) | Gets or sets the DNS names in the SAN extension. |
 | [ediPartyNames](SAN/ediPartyNames) | Gets or sets the EDI party names in the SAN extension. |

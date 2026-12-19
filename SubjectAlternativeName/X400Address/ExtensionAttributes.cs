@@ -82,7 +82,7 @@ public class ExtensionAttributes
 	/// <param name="type">The type of the extension attribute.</param>
 	/// <param name="value">The value of the extension attribute.</param>
 	public ExtensionAttributes( int type, Asn1Object value )
-		: this( new DerInteger( type ), value ) {
+		: this( DerInteger.ValueOf( type ), value ) {
 	}
 
 	/// <summary>
@@ -90,7 +90,7 @@ public class ExtensionAttributes
 	/// </summary>
 	/// <param name="x">The tuple of type and value to initialize the ExtensionAttributes object from.</param>
 	public ExtensionAttributes( (int type, Asn1Object value) x )
-		: this( new DerInteger( x.type ), x.value ) {
+		: this( DerInteger.ValueOf( x.type ), x.value ) {
 	}
 
 	/// <summary>
@@ -99,7 +99,7 @@ public class ExtensionAttributes
 	/// <param name="type">The type of the extension attribute.</param>
 	/// <param name="value">The value of the extension attribute.</param>
 	public ExtensionAttributes( int type, byte[] value )
-		: this( new DerInteger( type ), Asn1Object.FromByteArray( value ) ) {
+		: this( DerInteger.ValueOf( type ), Asn1Object.FromByteArray( value ) ) {
 	}
 
 	/// <summary>
@@ -107,7 +107,7 @@ public class ExtensionAttributes
 	/// </summary>
 	/// <param name="x">The tuple of type and value to initialize the ExtensionAttributes object from.</param>
 	public ExtensionAttributes( (int type, byte[] value) x )
-		: this( new DerInteger( x.type ), Asn1Object.FromByteArray( x.value ) ) {
+		: this( DerInteger.ValueOf( x.type ), Asn1Object.FromByteArray( x.value ) ) {
 	}
 
 	/// <summary>

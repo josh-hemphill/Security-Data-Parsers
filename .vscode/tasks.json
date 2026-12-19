@@ -7,11 +7,6 @@
 			"problemMatcher": [
 				"$msCompile"
 			],
-			"options": {
-				"shell": {
-					"executable": "powershell"
-				}
-			},
 			"group": {
 				"kind": "build",
 				"isDefault": true

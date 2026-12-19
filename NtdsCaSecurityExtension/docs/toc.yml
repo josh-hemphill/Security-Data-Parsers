@@ -1,0 +1,20 @@
+﻿toc:
+  - name: NtdsCaSecurityExtension
+    link: NtdsCaSecurityExtensionAssembly
+    subfolderitems:
+    - name: SecurityDataParsers.NtdsCaSecurityExtension
+      link: SecurityDataParsersNtdsCaSecurityExtensionNamespace
+      subfolderitems:
+      - name: NtdsCaSecurityExtension
+        link: SecurityDataParsers.NtdsCaSecurityExtension/NtdsCaSecurityExtensionType
+        subfolderitems:
+        - name: FromCertificate
+          link: SecurityDataParsers.NtdsCaSecurityExtension/NtdsCaSecurityExtension/FromCertificate
+        - name: FromExtension
+          link: SecurityDataParsers.NtdsCaSecurityExtension/NtdsCaSecurityExtension/FromExtension
+        - name: TryParse
+          link: SecurityDataParsers.NtdsCaSecurityExtension/NtdsCaSecurityExtension/TryParse
+        - name: Sid
+          link: SecurityDataParsers.NtdsCaSecurityExtension/NtdsCaSecurityExtension/Sid
+        - name: Oid
+          link: SecurityDataParsers.NtdsCaSecurityExtension/NtdsCaSecurityExtension/Oid

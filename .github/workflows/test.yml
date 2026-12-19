@@ -1,35 +1,26 @@
 name: Test
-
-on:
-  push:
-    branches:
-      - latest
-      - latest-next
-      - next
-      - beta
-      - "*.x" # maintenance releases branches
-
-  pull_request:
-    types:
-      - opened
-      - synchronize
-
+on: [push, pull_request]
+permissions:
+  contents: read
 jobs:
-  test_matrix:
-    strategy:
-      matrix:
-        dotnet-version: ["3.1.x", "6.0.x", "7.0.x"]
-
+  verify:
     runs-on: ubuntu-latest
-
-    env:
-      SAN_PARSER_TEST_CERT_KIND: "DEFAULT_TEST"
     steps:
-      - uses: actions/checkout@v4
-      - run: git config --global user.name github-actions
-      - run: git config --global user.email github-actions@github.com
-      - name: Setup dotnet ${{ matrix.dotnet-version }}
-        uses: actions/setup-dotnet@v3
+      - uses: actions/checkout@v6
+      - uses: actions/setup-dotnet@v5
         with:
-          dotnet-version: ${{ matrix.dotnet-version }}
-      - run: dotnet test
+          dotnet-version: 10.0.x
+      - run: bash eng/verify.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results
+          path: |
+            artifacts/results.*/*.trx
+            artifacts/results.*/*/coverage.cobertura.xml
+      - uses: codecov/codecov-action@v5
+        if: github.event_name == 'push' && github.ref == 'refs/heads/latest'
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          directory: artifacts
+          fail_ci_if_error: true

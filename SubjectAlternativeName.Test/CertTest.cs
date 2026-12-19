@@ -4,7 +4,7 @@ using static TestUtils.TestFiles.Cert;
 namespace SecurityDataParsers.SubjectAlternativeName.Test;
 
 public class CertTest {
-	private static readonly X509Certificate2 CertBasic = new( CreateCustom(
+	private static readonly X509Certificate2 CertBasic = X509CertificateLoader.LoadCertificate( CreateCustom(
 		"CN=example.com",
 		new[]
 		{
@@ -31,7 +31,7 @@ public class CertTest {
 	}
 
 
-	private static readonly X509Certificate2 CertMultiParam = new( CreateCustom(
+	private static readonly X509Certificate2 CertMultiParam = X509CertificateLoader.LoadCertificate( CreateCustom(
 		"CN=example.com",
 		new[]
 		{

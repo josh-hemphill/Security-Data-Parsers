@@ -5,9 +5,11 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="XmlDocMarkdown.Core" Version="2.7.0" />
+		<PackageReference Include="XmlDocMarkdown.Core" Version="2.9.0" />
 	</ItemGroup>
 	<ItemGroup>
-		<PackageReference Include="BouncyCastle.Cryptography" Version="2.2.1" />
+        <ProjectReference Include="../SubjectAlternativeName/SubjectAlternativeName.csproj" />
+        <ProjectReference Include="../CertificateMetadata/CertificateMetadata.csproj" />
+        <ProjectReference Include="../NtdsCaSecurityExtension/NtdsCaSecurityExtension.csproj" />
 	</ItemGroup>
 </Project>

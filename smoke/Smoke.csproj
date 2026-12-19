@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RestoreConfigFile>$(MSBuildThisFileDirectory)NuGet.Config</RestoreConfigFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="SecurityDataParsers.FederalAgencySmartCredentialNumber" Version="2.0.0" />
+    <PackageReference Include="SecurityDataParsers.SubjectAlternativeName" Version="2.0.0" />
+    <PackageReference Include="SecurityDataParsers.NtdsCaSecurityExtension" Version="1.0.0" />
+    <PackageReference Include="SecurityDataParsers.CertificateMetadata" Version="1.0.0" />
+    <TrimmerRootAssembly Include="SubjectAlternativeName;FederalAgencySmartCredentialNumber;NtdsCaSecurityExtension;CertificateMetadata" />
+    <None Include="../fixtures/*" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

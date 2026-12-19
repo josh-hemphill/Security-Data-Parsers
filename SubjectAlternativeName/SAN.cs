@@ -1,8 +1,6 @@
-using Org.BouncyCastle.X509;
 using SecurityDataParsers.FederalAgencySmartCredentialNumber;
 using Org.BouncyCastle.Asn1.X509;
 using Org.BouncyCastle.Asn1;
-using Org.BouncyCastle.X509.Extension;
 using System.Net;
 using SecurityDataParsers.SubjectAlternativeName.X400Address;
 using AsnUtils;
@@ -20,16 +18,16 @@ namespace SecurityDataParsers.SubjectAlternativeName;
 /// For info on the spec, see: <see href="https://datatracker.ietf.org/doc/html/rfc5280#section-4.2.1.6">RFC 5280:4.2.1.6</see>
 /// </summary>
 public class SAN {
+	/// <summary>Internationalized mailboxes (RFC 8398).</summary>
+	public List<string> Utf8Mailboxes { get => field ??= new(); }
+	/// <summary>Permanent identifiers (RFC 4043).</summary>
+	public List<(string? Identifier, string? Assigner)> PermanentIdentifiers { get => field ??= new(); }
 
 	/// <summary>
 	/// Initializes a new instance of the <see cref="SAN"/> class with the specified X.509 certificate.
 	/// </summary>
 	/// <param name="cert">The X.509 certificate.</param>
-	public SAN( System.Security.Cryptography.X509Certificates.X509Certificate2 cert ) {
-		ParseKnownFields(
-			new X509CertificateParser()
-			.ReadCertificate( cert.RawData )
-			.GetSubjectAlternativeNameExtension() );
+	public SAN( System.Security.Cryptography.X509Certificates.X509Certificate2 cert ) : this(CommonOids.SanBytes(cert)) {
 	}
 
 	/// <summary>
@@ -43,7 +41,9 @@ public class SAN {
 	/// </summary>
 	/// <param name="x509Extension">The X.509 extension value.</param>
 	public SAN( byte[] x509Extension ) {
-		ParseKnownFields( GeneralNames.GetInstance( Asn1Object.FromByteArray( x509Extension ) ) );
+		var names = Asn1Object.FromByteArray(x509Extension);
+        if (names is Asn1OctetString wrapped) names = Asn1Object.FromByteArray(wrapped.GetOctets());
+        ParseKnownFields(GeneralNames.GetInstance(names));
 	}
 
 	/// <summary>
@@ -122,10 +122,22 @@ public class SAN {
 					OtherName otherName = OtherName.GetInstance( gn.Name );
 					string lOid = otherName.TypeID.Id;
 					if (lOid == CommonOids.FASCN.Id) {
-						byte[] bits = new DerOctetString( otherName.Value ).GetOctets();
+						byte[] bits = Asn1OctetString.GetInstance( otherName.Value ).GetOctets();
 						otherNames.FASCNs.Add( new( bits ) );
 					} else if (lOid == CommonOids.PrincipalName.Id) {
 						otherNames.principalNames.Add( DerUtf8String.GetInstance( otherName.Value ).ToString() );
+					} else if (lOid == "1.3.6.1.5.5.7.8.9") {
+						Utf8Mailboxes.Add(DerUtf8String.GetInstance(otherName.Value).GetString());
+					} else if (lOid == "1.3.6.1.5.5.7.8.3") {
+						var seq = Asn1Sequence.GetInstance(otherName.Value);
+						int index = 0;
+						string? value = seq.Count > 0 && seq[0] is DerUtf8String id ? id.GetString() : null;
+						if (value != null) index++;
+						string? assigner = index < seq.Count ? DerObjectIdentifier.GetInstance(seq[index++]).Id : null;
+						if (index != seq.Count) throw new FormatException("Invalid permanent identifier");
+						PermanentIdentifiers.Add((value, assigner));
+					} else {
+						otherNames.unknown.Add(otherName);
 					}
 					break;
 				case GeneralName.DnsName:

@@ -1,6 +1,8 @@
 ﻿namespace AsnUtils;
 
 internal static class CommonOids {
+    internal static byte[] SanBytes(System.Security.Cryptography.X509Certificates.X509Certificate2 cert) =>
+        cert.Extensions.Single(e => e.Oid?.Value == "2.5.29.17").RawData;
 	public static OidDescription PrincipalName => new() {
 		Id = "1.3.6.1.4.1.311.20.2.3",
 		FriendlyName = "User Principal Name (UPN)",

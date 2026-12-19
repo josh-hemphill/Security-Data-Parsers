@@ -1,6 +1,6 @@
 # SubjectAlternativeName
 
-[![NuGet](https://img.shields.io/nuget/dt/SecurityDataParsers.SubjectAlternativeName.svg)](https://www.nuget.org/packages/SecurityDataParsers.SubjectAlternativeName) [![NuGet](https://img.shields.io/nuget/vpre/SecurityDataParsers.SubjectAlternativeName.svg)](https://www.nuget.org/packages/SecurityDataParsers.SubjectAlternativeName) [![Release](https://github.com/josh-hemphill/Security-Data-Parsers/actions/workflows/release.yml/badge.svg)](https://github.com/josh-hemphill/Security-Data-Parsers/actions/workflows/release.yml)
+[![NuGet](https://img.shields.io/nuget/dt/SecurityDataParsers.SubjectAlternativeName.svg)](https://www.nuget.org/packages/SecurityDataParsers.SubjectAlternativeName) [![NuGet](https://img.shields.io/nuget/vpre/SecurityDataParsers.SubjectAlternativeName.svg)](https://www.nuget.org/packages/SecurityDataParsers.SubjectAlternativeName)
 
 A class for digging into all the possible extension data that can be on a certificate.
 
@@ -32,41 +32,16 @@ Either commands, from Package Manager Console or .NET Core CLI, will download an
 
 ## Usage
 
-```c#
+Version 2 accepts raw GeneralNames or a single OCTET STRING wrapper. Utf8Mailboxes and PermanentIdentifiers expose RFC 8398 and RFC 4043 names. Unrecognized otherName entries are retained in otherNames.unknown in wire order.
+
+```csharp
+using System.Security.Cryptography.X509Certificates;
 using SecurityDataParsers.SubjectAlternativeName;
 
-// Load the certificate you want get data from
-var cert = new X509Certificate2("path/to/certificate.pfx", "password");
-
-// Get the SAN extension
-var sanExtension = cert.Extensions["2.5.29.17"];
-// Parse the SAN extension
-var san = new SAN(sanExtension);
-
-// Or let the SAN class extract it itself
+using var cert = X509CertificateLoader.LoadCertificateFromFile("issued.cer");
 var san = new SAN(cert);
-
-
-// Destructure the SAN extension to get its properties
-var (
-  fASCN,
-  principalName,
-  rfc822Name,
-  dnsName,
-  x400Address,
-  directoryName,
-  ediPartyName,
-  uniformResourceIdentifier,
-  iPAddress,
-  registeredID
-) = san.First;
-
-// Use the properties as needed
-Console.WriteLine($"FASCN: {fASCN.personIdentifier}");
-Console.WriteLine($"Principal Name: {principalName}");
-
-// If it contains multiples, the base class contains lists you can check.
-san.dnsNames.Select(v => Console.WrtitLine(v.Host))
+Console.WriteLine(san.First.PrincipalName);
+foreach (var dns in san.dnsNames) Console.WriteLine(dns.Host);
 ```
 
 ## API

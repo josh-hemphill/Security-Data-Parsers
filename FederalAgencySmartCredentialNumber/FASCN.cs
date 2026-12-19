@@ -1,10 +1,7 @@
 using System.Collections.ObjectModel;
 using AsnUtils;
-using BinaryUtils;
 using Org.BouncyCastle.Asn1;
 using Org.BouncyCastle.Asn1.X509;
-using Org.BouncyCastle.X509;
-using Org.BouncyCastle.X509.Extension;
 using static SecurityDataParsers.FederalAgencySmartCredentialNumber.Segments;
 
 /*
@@ -33,7 +30,7 @@ public class FASCN {
 	/// </summary>
 	/// <param name="raw">The byte array of raw FASCN digits.</param>
 	public FASCN( byte[] raw ) {
-		if (raw.Length > 256) throw new Exception( "Raw bytes are also too large to be raw FASCN digits" );
+		ArgumentNullException.ThrowIfNull(raw);
 		Init( raw );
 	}
 
@@ -51,9 +48,7 @@ public class FASCN {
 	/// <param name="cert">The X.509 certificate.</param>
 	/// <returns>A new instance of the <see cref="FASCN"/> class.</returns>
 	public static FASCN FromCertificate( System.Security.Cryptography.X509Certificates.X509Certificate2 cert ) {
-		return new FASCN( new X509CertificateParser()
-			.ReadCertificate( cert.RawData )
-			.GetSubjectAlternativeNameExtension() );
+		return FromBytes(CommonOids.SanBytes(cert));
 	}
 	/// <summary>
 	/// Initializes a new instance of the <see cref="FASCN"/> class from an X.509 subject alternative name extension.
@@ -61,13 +56,14 @@ public class FASCN {
 	/// <param name="SANExt">The X.509 subject alternative name extension.</param>
 	/// <returns>A new instance of the <see cref="FASCN"/> class.</returns>
 	public static FASCN FromSAN( System.Security.Cryptography.X509Certificates.X509SubjectAlternativeNameExtension SANExt ) {
-		Asn1OctetString altNames = Asn1OctetString.GetInstance( SANExt.RawData );
-		Asn1Object asn1Object = X509ExtensionUtilities.FromExtensionValue( altNames );
-		return new FASCN( GeneralNames.GetInstance( asn1Object ) );
+		return FromBytes(SANExt.RawData);
 	}
 
+	private static FASCN FromBytes(byte[] raw) =>
+		new(GeneralNames.GetInstance(Asn1Object.FromByteArray(raw)));
+
 	private void InitFromExt( GeneralNames SANExtNames ) {
-		byte[] bits = new DerOctetString( SANExtNames
+		byte[] bits = Asn1OctetString.GetInstance( SANExtNames
 			.GetNames()
 			.Where( v => v.TagNo == GeneralName.OtherName )
 			.Select( v => OtherName.GetInstance( v.Name ) )
@@ -176,24 +172,7 @@ public class FASCN {
 	/// <summary>
 	/// The series of properties that make up the FASCN.
 	/// </summary>
-	public ISegment[] PropertySeries => new ISegment[] {
-		StartSentinel,
-		agencyCode,
-		FieldSeparator,
-		systemCode,
-		FieldSeparator,
-		credentialNumber,
-		FieldSeparator,
-		credentialSeries,
-		FieldSeparator,
-		individualCredentialIssue,
-		FieldSeparator,
-		personIdentifier,
-		organizationalCategory,
-		organizationIdentifier,
-		personOrOrganizationAssociationCategory,
-		EndSentinel
-	};
+	public ISegment[] PropertySeries => Fields.Where(f => f.Select != null).Select(f => f.Select!(this)).ToArray();
 
 	private bool IsSegmentedHexValues( string b ) {
 		int i = -1;
@@ -243,62 +222,70 @@ public class FASCN {
 		}
 	}
 
-	private static (bool valid, byte value) GetBCD( bool[] bits, int bitI ) {
-		bool[] lBCD = new bool[]{
-			bits[0 + bitI],
-			bits[1 + bitI],
-			bits[2 + bitI],
-			bits[3 + bitI]
-		};
-		bool parity = bits[4 + bitI];
+	internal readonly record struct Field(string Name, int Offset, int Width, Func<FASCN, ISegment>? Select);
 
-		bool lParity = lBCD.Where( v => v ).ToArray().Length % 2 != 1;
+	// Bit offsets relative to the start sentinel. Each symbol includes odd parity.
+	private static readonly Field[] Fields = [
+		new("StartSentinel", 0, 5, static _ => StartSentinel),
+		new("AgencyCode", 5, 20, static f => f.agencyCode),
+		new("SeparatorAfterAgencyCode", 25, 5, static _ => FieldSeparator),
+		new("SystemCode", 30, 20, static f => f.systemCode),
+		new("SeparatorAfterSystemCode", 50, 5, static _ => FieldSeparator),
+		new("CredentialNumber", 55, 30, static f => f.credentialNumber),
+		new("SeparatorAfterCredentialNumber", 85, 5, static _ => FieldSeparator),
+		new("CredentialSeries", 90, 5, static f => f.credentialSeries),
+		new("SeparatorAfterCredentialSeries", 95, 5, static _ => FieldSeparator),
+		new("IndividualCredentialIssue", 100, 5, static f => f.individualCredentialIssue),
+		new("SeparatorAfterIndividualCredentialIssue", 105, 5, static _ => FieldSeparator),
+		new("PersonIdentifier", 110, 50, static f => f.personIdentifier),
+		new("OrganizationalCategory", 160, 5, static f => f.organizationalCategory),
+		new("OrganizationIdentifier", 165, 20, static f => f.organizationIdentifier),
+		new("PersonOrOrganizationAssociationCategory", 185, 5, static f => f.personOrOrganizationAssociationCategory),
+		new("EndSentinel", 190, 5, static _ => EndSentinel),
+		new("LongitudinalRedundancyCheck", 195, 5, null)
+	];
+	internal static ReadOnlySpan<Field> Layout => Fields;
 
-		return lParity != parity ?
-			((bool valid, byte value))(false, 0) :
-			((bool valid, byte value))(true, Binary.BoolArrayReverseToByte( lBCD ));
+	internal static int Symbol(ReadOnlySpan<byte> raw, int offset) {
+		int value = 0;
+		for (int bit = 0; bit < 5; bit++) {
+			int pos = offset + bit;
+			value |= ((raw[pos / 8] >> (7 - pos % 8)) & 1) << bit;
+		}
+		return (System.Numerics.BitOperations.PopCount((uint)value) & 1) == 1 ? value & 15 : -1;
 	}
 
-	private void Init( byte[] bits ) {
-		bool[] lBits = Binary.GetBytesAsBoolArr( bits );
+	/// <summary>Whether the final check symbol has odd parity and matches longitudinal column parity.</summary>
+	public bool? HasValidLrc { get; private set; }
 
-		bool found = false;
-		int bitI = 0;
-		for (; bitI < lBits.Length - 5; bitI++) {
-			(bool valid, byte value) = GetBCD( lBits, bitI );
+	private void Init(ReadOnlySpan<byte> bits) {
+		if (bits.Length > 256) throw new InvalidDataException("FASC-N exceeds input limit");
+		int start = 0;
+		int last = bits.Length * 8 - Layout[^1].Offset; // Legacy padded inputs can omit part of the LRC.
+		while (start <= last && Symbol(bits, start) != StartSentinel.MustEqual) start++;
+		if (start > last) throw new InvalidDataException("Missing or truncated FASC-N");
 
-			if (!valid || value != StartSentinel.MustEqual) continue;
-			found = true;
-			break;
-		}
-		if (!found) throw new Exception();
-
-		for (int i = bitI, seriesIndex = 0; i < BITS_LENGTH && seriesIndex < PropertySeries.Length; seriesIndex++) {
-			ISegment segment = PropertySeries[seriesIndex];
-
-			if (segment is FlagSegment fSegment) {
-				(bool valid, byte value) = GetBCD( lBits, i );
-				if (!valid || value != fSegment.MustEqual) {
-					throw new InvalidDataException( "FASC-N flag position has wrong bits" );
-				}
-			} else if (segment is IValueSegment vSegment) {
-				byte[] segVal = new byte[vSegment.Length];
-				for (byte segByte = 0; segByte < vSegment.Length; segByte++) {
-					int offset = Binary.MathWithinByte( i + (segByte * BCD_BIT_LENGTH) );
-					(bool valid, byte value) = GetBCD( lBits, offset );
-
-					if (!valid || value > 9) {
-						throw new FASCNSegmentBitsMismatch( "Unknown Bit Segment" );
-					}
-					segVal[segByte] = value;
-				}
-				vSegment.Digits = segVal;
+		int check = 0;
+		foreach (var field in Layout) {
+			var segment = field.Select?.Invoke(this);
+			if (segment == null) {
+				HasValidLrc = bits.Length * 8 - start < BITS_LENGTH ? null : Symbol(bits, start + field.Offset) == check;
+				continue;
 			}
-			i = Binary.MathWithinByte( i + (segment.Length * BCD_BIT_LENGTH) );
+			byte[]? digits = segment is IValueSegment ? new byte[field.Width / 5] : null;
+			for (int bit = 0; bit < field.Width; bit += 5) {
+				int value = Symbol(bits, start + field.Offset + bit);
+				if (segment is FlagSegment flag) {
+					if (value != flag.MustEqual) throw new InvalidDataException("Invalid " + field.Name);
+				} else {
+					if ((uint)value > 9) throw new FASCNSegmentBitsMismatch("Invalid " + field.Name);
+					digits![bit / 5] = (byte)value;
+				}
+				check ^= value;
+			}
+			if (segment is IValueSegment data) data.Digits = digits!;
 		}
 	}
-
-
 
 	/// <summary>
 	/// Deconstructs the FASCN into its individual segments.

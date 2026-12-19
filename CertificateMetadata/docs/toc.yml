@@ -1,0 +1,64 @@
+﻿toc:
+  - name: CertificateMetadata
+    link: CertificateMetadataAssembly
+    subfolderitems:
+    - name: SecurityDataParsers.CertificateMetadata
+      link: SecurityDataParsersCertificateMetadataNamespace
+      subfolderitems:
+      - name: Algorithm
+        link: SecurityDataParsers.CertificateMetadata/AlgorithmType
+        subfolderitems:
+        - name: Algorithm
+          link: SecurityDataParsers.CertificateMetadata/Algorithm/Algorithm
+        - name: Oid
+          link: SecurityDataParsers.CertificateMetadata/Algorithm/Oid
+        - name: Family
+          link: SecurityDataParsers.CertificateMetadata/Algorithm/Family
+        - name: ParameterSet
+          link: SecurityDataParsers.CertificateMetadata/Algorithm/ParameterSet
+        - name: Parameters
+          link: SecurityDataParsers.CertificateMetadata/Algorithm/Parameters
+      - name: CertificateAlgorithms
+        link: SecurityDataParsers.CertificateMetadata/CertificateAlgorithmsType
+        subfolderitems:
+        - name: Parse
+          link: SecurityDataParsers.CertificateMetadata/CertificateAlgorithms/Parse
+        - name: CertificateAlgorithms
+          link: SecurityDataParsers.CertificateMetadata/CertificateAlgorithms/CertificateAlgorithms
+        - name: SubjectKey
+          link: SecurityDataParsers.CertificateMetadata/CertificateAlgorithms/SubjectKey
+        - name: TbsSignature
+          link: SecurityDataParsers.CertificateMetadata/CertificateAlgorithms/TbsSignature
+        - name: Signature
+          link: SecurityDataParsers.CertificateMetadata/CertificateAlgorithms/Signature
+        - name: SignaturesMatch
+          link: SecurityDataParsers.CertificateMetadata/CertificateAlgorithms/SignaturesMatch
+      - name: TemplateInfo
+        link: SecurityDataParsers.CertificateMetadata/TemplateInfoType
+        subfolderitems:
+        - name: TemplateInfo
+          link: SecurityDataParsers.CertificateMetadata/TemplateInfo/TemplateInfo
+        - name: Oid
+          link: SecurityDataParsers.CertificateMetadata/TemplateInfo/Oid
+        - name: Major
+          link: SecurityDataParsers.CertificateMetadata/TemplateInfo/Major
+        - name: Minor
+          link: SecurityDataParsers.CertificateMetadata/TemplateInfo/Minor
+      - name: RelatedCertificate
+        link: SecurityDataParsers.CertificateMetadata/RelatedCertificateType
+        subfolderitems:
+        - name: RelatedCertificate
+          link: SecurityDataParsers.CertificateMetadata/RelatedCertificate/RelatedCertificate
+        - name: HashOid
+          link: SecurityDataParsers.CertificateMetadata/RelatedCertificate/HashOid
+        - name: Digest
+          link: SecurityDataParsers.CertificateMetadata/RelatedCertificate/Digest
+      - name: Extensions
+        link: SecurityDataParsers.CertificateMetadata/ExtensionsType
+        subfolderitems:
+        - name: TemplateName
+          link: SecurityDataParsers.CertificateMetadata/Extensions/TemplateName
+        - name: Template
+          link: SecurityDataParsers.CertificateMetadata/Extensions/Template
+        - name: Related
+          link: SecurityDataParsers.CertificateMetadata/Extensions/Related

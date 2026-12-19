@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <DefineConstants Condition="'$(Baseline)' == 'true'">BASELINE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(Baseline)' == 'true'">
+    <PackageReference Include="SecurityDataParsers.SubjectAlternativeName" Version="[1.0.2]" />
+    <PackageReference Include="SecurityDataParsers.FederalAgencySmartCredentialNumber" Version="[1.0.2]" />
+    <PackageReference Include="BouncyCastle.Cryptography" Version="2.7.0" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(Baseline)' != 'true'">
+    <ProjectReference Include="../SubjectAlternativeName/SubjectAlternativeName.csproj"/>
+  </ItemGroup>
+</Project>

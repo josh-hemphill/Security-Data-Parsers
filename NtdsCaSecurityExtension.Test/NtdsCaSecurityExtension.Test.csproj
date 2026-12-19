@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<Import Project="../TestUtils/TestPackages.props" />
+	<ItemGroup>
+        <None Include="../fixtures/*" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+		<ProjectReference Include="..\NtdsCaSecurityExtension\NtdsCaSecurityExtension.csproj" />
+	</ItemGroup>
+</Project>

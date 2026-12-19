@@ -97,7 +97,7 @@ public class ExtensionAttribute
 	/// ExtensionAttribute extensionAttribute = new ExtensionAttribute(0, new DerPrintableString("value"));
 	/// </example>
 	public ExtensionAttribute( int type, Asn1Object value )
-		: this( new DerInteger( type ), value ) {
+		: this( DerInteger.ValueOf( type ), value ) {
 	}
 
 	/// <summary>
@@ -108,7 +108,7 @@ public class ExtensionAttribute
 	/// ExtensionAttribute extensionAttribute = new ExtensionAttribute((0, new DerPrintableString("value")));
 	/// </example>
 	public ExtensionAttribute( (int type, Asn1Object value) x )
-		: this( new DerInteger( x.type ), x.value ) {
+		: this( DerInteger.ValueOf( x.type ), x.value ) {
 	}
 
 	/// <summary>
@@ -120,7 +120,7 @@ public class ExtensionAttribute
 	/// ExtensionAttribute extensionAttribute = new ExtensionAttribute(0, new byte[] { 0x01, 0x02, 0x03 });
 	/// </example>
 	public ExtensionAttribute( int type, byte[] value )
-		: this( new DerInteger( type ), Asn1Object.FromByteArray( value ) ) {
+		: this( DerInteger.ValueOf( type ), Asn1Object.FromByteArray( value ) ) {
 	}
 
 	/// <summary>
@@ -131,7 +131,7 @@ public class ExtensionAttribute
 	/// ExtensionAttribute extensionAttribute = new ExtensionAttribute((0, new byte[] { 0x01, 0x02, 0x03 }));
 	/// </example>
 	public ExtensionAttribute( (int type, byte[] value) x )
-		: this( new DerInteger( x.type ), Asn1Object.FromByteArray( x.value ) ) {
+		: this( DerInteger.ValueOf( x.type ), Asn1Object.FromByteArray( x.value ) ) {
 	}
 
 	/// <summary>

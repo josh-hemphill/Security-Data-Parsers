@@ -25,6 +25,10 @@
           link: SecurityDataParsers.SubjectAlternativeName/SAN/ParseKnownFields
         - name: SAN
           link: SecurityDataParsers.SubjectAlternativeName/SAN/SAN
+        - name: Utf8Mailboxes
+          link: SecurityDataParsers.SubjectAlternativeName/SAN/Utf8Mailboxes
+        - name: PermanentIdentifiers
+          link: SecurityDataParsers.SubjectAlternativeName/SAN/PermanentIdentifiers
         - name: First
           link: SecurityDataParsers.SubjectAlternativeName/SAN/First
         - name: otherNames

@@ -13,6 +13,7 @@ public class FASCN
 | [FASCN](FASCN/FASCN)(…) | Initializes a new instance of the [`FASCN`](./FASCNType) class from a string of joined series integers. (3 constructors) |
 | static [FromCertificate](FASCN/FromCertificate)(…) | Initializes a new instance of the [`FASCN`](./FASCNType) class from an X.509 certificate. |
 | static [FromSAN](FASCN/FromSAN)(…) | Initializes a new instance of the [`FASCN`](./FASCNType) class from an X.509 subject alternative name extension. |
+| [HasValidLrc](FASCN/HasValidLrc) { get; } | Whether the final check symbol has odd parity and matches longitudinal column parity. |
 | [PropertySeries](FASCN/PropertySeries) { get; } | The series of properties that make up the FASCN. |
 | readonly [agencyCode](FASCN/agencyCode) | The agency code segment of the FASCN. |
 | readonly [credentialNumber](FASCN/credentialNumber) | The credential number segment of the FASCN. |

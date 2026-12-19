@@ -1,5 +1,4 @@
 
-using System.Collections;
 using BinaryUtils;
 
 namespace SecurityDataParsers.FederalAgencySmartCredentialNumber.Test;
@@ -33,21 +32,22 @@ public class FederalAgencySmartCredentialNumberTest {
 			public static readonly byte[] PersonOrOrganizationAssociationCategory = Binary.IntStrToByteArr( "2" );
 		}
 	}
-	public class TestDataGenerator : IEnumerable<object[]> {
-		private readonly List<object[]> _data = new() {
-			new object[] {SampleData.ExampleVariationData.bareFASCN},
-			new object[] {SampleData.ExampleVariationData.paddedFASCN},
-			new object[] {SampleData.ExampleVariationData.paddedOnlyStartFASCN},
-			new object[] {SampleData.ExampleVariationData.paddedOnlyEndFASCN}
-		};
-
-		public IEnumerator<object[]> GetEnumerator() => _data.GetEnumerator();
-
-		IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
-	}
 	[Theory]
-	[ClassData( typeof( TestDataGenerator ) )]
-	public void FASCN_BitOffsets( byte[] src ) {
+	[InlineData("bare")]
+	[InlineData("padded")]
+	[InlineData("prefix")]
+	[InlineData("suffix")]
+	public void FASCN_BitOffsets(string variant) {
+		AssertFields(variant switch {
+			"bare" => SampleData.ExampleVariationData.bareFASCN,
+			"padded" => SampleData.ExampleVariationData.paddedFASCN,
+			"prefix" => SampleData.ExampleVariationData.paddedOnlyStartFASCN,
+			"suffix" => SampleData.ExampleVariationData.paddedOnlyEndFASCN,
+			_ => throw new ArgumentOutOfRangeException(nameof(variant))
+		});
+	}
+
+	private static void AssertFields(byte[] src) {
 		FASCN fascn = new( src );
 
 		Assert.Equal( fascn.agencyCode.Digits, SampleData.FieldValues.AgencyCode );
@@ -59,5 +59,81 @@ public class FederalAgencySmartCredentialNumberTest {
 		Assert.Equal( fascn.organizationalCategory.Digits, SampleData.FieldValues.OrganizationalCategory );
 		Assert.Equal( fascn.organizationIdentifier.Digits, SampleData.FieldValues.OrganizationIdentifier );
 		Assert.Equal( fascn.personOrOrganizationAssociationCategory.Digits, SampleData.FieldValues.PersonOrOrganizationAssociationCategory );
+	}
+
+	[Fact]
+	public void LayoutAndAlignment() {
+		int next = 0;
+		foreach(var field in FASCN.Layout) {
+			Assert.Equal(next,field.Offset);
+			next += field.Width;
+		}
+		Assert.Equal(200,next);
+		foreach(int pad in new[]{0,1,2,3,4,5,6,7,9,11,257}) {
+			string bits = new string('1',pad) + SampleData.exampleFascnAsBitString + "0000000";
+			var bytes = Binary.BitStrToByteArr(bits);
+			AssertFields(bytes);
+			var parsed = new FASCN(bytes);
+			Assert.Equal(16,parsed.PropertySeries.Length);
+			Assert.True(parsed.HasValidLrc);
+			Assert.Equal("NIST SP800-87 Agency Code", parsed.GetOrgIdTypeName());
+		}
+		Assert.Null(new FASCN(SampleData.ExampleVariationData.paddedOnlyStartFASCN).HasValidLrc);
+	}
+
+	[Fact]
+	public void MalformedRecords() {
+		var raw = SampleData.ExampleVariationData.bareFASCN;
+		Assert.Throws<InvalidDataException>(() => new FASCN(new byte[257]));
+		for(int i=0;i<raw.Length;i++) Assert.Throws<InvalidDataException>(()=>new FASCN(raw[..i]));
+		byte[] Flip(int index,byte mask) {
+			var bad = raw.ToArray();
+			bad[index] ^= mask;
+			return bad;
+		}
+		Assert.False(new FASCN(Flip(24,1)).HasValidLrc);
+		// Change two data bits so odd parity still holds but the longitudinal check fails.
+		var badCheck = Flip(24,6);
+		Assert.True(FASCN.Symbol(badCheck,195) >= 0);
+		Assert.False(new FASCN(badCheck).HasValidLrc);
+		Assert.Throws<FASCN.FASCNSegmentBitsMismatch>(()=>new FASCN(Flip(1,64)));
+		Assert.Throws<InvalidDataException>(()=>new FASCN(Flip(3,64)));
+		var nonDecimal = Flip(0,2);
+		nonDecimal[1] ^= 128;
+		Assert.Throws<FASCN.FASCNSegmentBitsMismatch>(()=>new FASCN(nonDecimal));
+	}
+
+	[Fact]
+	public void NamedLayoutMatchesWireSymbols() {
+		// Independent expected values from the original 40-symbol wire fixture.
+		(string Name, int Bit, string Symbols)[] expected = [
+			("StartSentinel", 0, "B"),
+			("AgencyCode", 5, "0032"),
+			("SeparatorAfterAgencyCode", 25, "D"),
+			("SystemCode", 30, "0001"),
+			("SeparatorAfterSystemCode", 50, "D"),
+			("CredentialNumber", 55, "092446"),
+			("SeparatorAfterCredentialNumber", 85, "D"),
+			("CredentialSeries", 90, "0"),
+			("SeparatorAfterCredentialSeries", 95, "D"),
+			("IndividualCredentialIssue", 100, "1"),
+			("SeparatorAfterIndividualCredentialIssue", 105, "D"),
+			("PersonIdentifier", 110, "1112223333"),
+			("OrganizationalCategory", 160, "1"),
+			("OrganizationIdentifier", 165, "1223"),
+			("PersonOrOrganizationAssociationCategory", 185, "2"),
+			("EndSentinel", 190, "F"),
+			("LongitudinalRedundancyCheck", 195, "7")
+		];
+		Assert.Equal(expected.Length, FASCN.Layout.Length);
+		for (int i = 0; i < expected.Length; i++) {
+			var (name, bit, symbols) = expected[i];
+			var field = FASCN.Layout[i];
+			Assert.Equal((name, bit, symbols.Length * 5), (field.Name, field.Offset, field.Width));
+			for (int j = 0; j < symbols.Length; j++) {
+				int value = FASCN.Symbol(SampleData.ExampleVariationData.bareFASCN, bit + j * 5);
+				Assert.Equal(symbols[j], "0123456789ABCDEF"[value]);
+			}
+		}
 	}
 }

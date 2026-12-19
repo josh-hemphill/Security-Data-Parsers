@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.Build.Traversal/4.1.82">
+  <ItemGroup>
+    <ProjectReference Include="FederalAgencySmartCredentialNumber/FederalAgencySmartCredentialNumber.csproj" />
+    <ProjectReference Include="SubjectAlternativeName/SubjectAlternativeName.csproj" />
+    <ProjectReference Include="NtdsCaSecurityExtension/NtdsCaSecurityExtension.csproj" />
+    <ProjectReference Include="CertificateMetadata/CertificateMetadata.csproj" />
+    <ProjectReference Include="*.Test/*.csproj" />
+    <ProjectReference Include="DocsGenerator/DocsGenerator.csproj" />
+  </ItemGroup>
+</Project>

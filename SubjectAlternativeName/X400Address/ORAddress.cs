@@ -42,8 +42,8 @@ public class ORAddress
 	public ORAddress( Asn1Sequence seq ) {
 		this.seq = seq;
 		standardAttributes = StandardAttributes.GetInstance( seq[0] );
-		if (seq[1] != null) domainDefinedAttributes = DomainDefinedAttributes.GetInstance( seq[1] );
-		if (seq[2] != null) extensionAttributes = ExtensionAttributes.GetInstance( seq[2] );
+		if (seq.Count > 1) domainDefinedAttributes = DomainDefinedAttributes.GetInstance( seq[1] );
+		if (seq.Count > 2) extensionAttributes = ExtensionAttributes.GetInstance( seq[2] );
 	}
 
 	/// <summary>
