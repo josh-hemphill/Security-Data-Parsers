@@ -69,4 +69,17 @@ public class CertTest {
 		Assert.NotNull( cert.First.FASCN?.credentialNumber.ToString() );
 		Assert.Equal( 2, cert.otherNames.FASCNs.Count );
 	}
+
+	[Fact]
+	public void DeconstructionUsesOnlyFirstValuesAndPreservesMissingPositions() {
+		var san = new SAN(CertMultiParam);
+		TestUtils.Deconstruction.AssertPrefixes(san.First, 1,
+			san.otherNames.FASCNs[0], "MyPrincipalName@example.com", "MyPrincipalName@example.com",
+			san.dnsNames[0], null, san.directoryNames[0], null, new Uri("urn:1234"),
+			System.Net.IPAddress.Parse("192.168.0.1"), null);
+		var registered = new SAN(Convert.FromHexString("300488022A03"));
+		TestUtils.Deconstruction.AssertPrefixes(registered.First, 1,
+			null, null, null, null, null, null, null, null, null,
+			new Org.BouncyCastle.Asn1.DerObjectIdentifier("1.2.3"));
+	}
 }

@@ -136,4 +136,25 @@ public class FederalAgencySmartCredentialNumberTest {
 			}
 		}
 	}
+
+	[Fact]
+	public void HexRecordPreservesFieldOrderAndLeadingZeroes() {
+		var card = new FASCN(Convert.ToHexString(SampleData.ExampleVariationData.bareFASCN));
+		TestUtils.Deconstruction.AssertPrefixes(card, 2, card.agencyCode, card.systemCode,
+			card.credentialNumber, card.credentialSeries, card.individualCredentialIssue,
+			card.personIdentifier, card.organizationalCategory, card.organizationIdentifier,
+			card.personOrOrganizationAssociationCategory);
+
+		Assert.Equal((0, 0, 0, 1), card.systemCode.AsTuple());
+		Assert.Equal((0, 9, 2, 4, 4, 6), card.credentialNumber.AsTuple());
+		Assert.Equal(0, card.credentialSeries.AsTuple().Item1);
+		Assert.Equal(1, card.individualCredentialIssue.AsTuple().Item1);
+		Assert.Equal((1, 1, 1, 2, 2, 2, 3, 3, 3, 3), card.personIdentifier.AsTuple());
+		Assert.Equal((1, 2, 2, 3), card.organizationIdentifier.AsTuple());
+		Assert.Equal("Federal Government Agency", card.organizationalCategory.GetFriendlyName());
+		Assert.Equal("Civil", card.personOrOrganizationAssociationCategory.GetFriendlyName());
+		Assert.Equal("Unknown", card.agencyCode.GetFriendlyName());
+		Assert.Throws<FormatException>(() => new FASCN("not hex"));
+		Assert.Throws<ArgumentException>(() => new FASCN("1234"));
+	}
 }
